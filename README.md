@@ -11,3 +11,14 @@ saves results to the `data` branch:
 - Woodlands Causeway traffic camera snapshots (data.gov.sg, no key needed)
 - Live bus arrivals and crowding at Woodlands Checkpoint, and BKE travel times
   (LTA DataMall; recorded once a repository secret named `LTA_ACCOUNT_KEY` is added)
+
+## App
+
+`app/index.html` is a single phone-friendly page with no build step. To try it locally:
+
+```
+cd app && python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. The busy-hours pattern is example data until the
+recorder has collected about two weeks of history.
