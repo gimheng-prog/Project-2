@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johor Now?</title>
+<meta name="description" content="Should I go to Johor now? Woodlands Checkpoint crowd estimate.">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #e4e2db;
+    --quiet: #1f8a5b; --busy: #c98a0b; --very: #c4372f; --accent: #2b59c3;
+    --bar: #cfd8ea; --bar-now: #2b59c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1e1e1c; --ink: #f1efe8; --muted: #a3a19a; --line: #33322f;
+      --quiet: #3fbf86; --busy: #e3a82b; --very: #ef6a60; --accent: #7c9ff0;
+      --bar: #3a4152; --bar-now: #7c9ff0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+  header h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .note {
+    margin: 14px 0 0; padding: 8px 12px; border-radius: 10px; font-size: .82rem;
+    background: color-mix(in srgb, var(--busy) 14%, transparent); color: var(--ink);
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 16px; }
+  .verdict { text-align: center; padding: 26px 18px; }
+  .verdict .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .verdict .level { font-size: 2rem; font-weight: 700; vertical-align: middle; }
+  .verdict .time { font-size: 1.15rem; margin-top: 6px; }
+  .verdict .why { color: var(--muted); font-size: .9rem; margin-top: 10px; }
+  .verdict .better { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .row h2 { margin: 0; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .tabs button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .8rem;
+    padding: 5px 11px; cursor: pointer;
+  }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .cam img { width: 100%; border-radius: 10px; display: block; aspect-ratio: 16/9; object-fit: cover; background: var(--line); }
+  .cam .meta { color: var(--muted); font-size: .8rem; margin-top: 6px; }
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+  .chart div { flex: 1; background: var(--bar); border-radius: 3px 3px 0 0; min-height: 3px; }
+  .chart div.now { background: var(--bar-now); }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .72rem; margin-top: 4px; }
+  footer { color: var(--muted); font-size: .78rem; margin-top: 22px; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Should I go to Johor now?</h1>
+    <p>Woodlands Checkpoint · Singapore → Johor</p>
+  </header>
+
+  <p class="note" id="preview-note">Preview: the busy-hours numbers below are an example. They switch to real recorded data once about 2 weeks have been collected.</p>
+
+  <section class="card verdict" aria-live="polite">
+    <div><span class="dot" id="dot"></span><span class="level" id="level">…</span></div>
+    <div class="time" id="time"></div>
+    <div class="why" id="why"></div>
+    <div class="better" id="better"></div>
+  </section>
+
+  <section class="card cam">
+    <div class="row">
+      <h2>Live camera</h2>
+      <div class="tabs" role="group" aria-label="Camera">
+        <button data-cam="2701" aria-pressed="true">Causeway</button>
+        <button data-cam="2702" aria-pressed="false">BKE approach</button>
+      </div>
+    </div>
+    <img id="cam-img" src="sample/causeway.jpg" alt="Traffic camera view of the Woodlands Causeway">
+    <div class="meta" id="cam-meta">Loading the latest image…</div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2>Usually busy hours</h2>
+      <div class="tabs" role="group" aria-label="Day type">
+        <button data-day="weekday">Weekday</button>
+        <button data-day="weekend">Weekend</button>
+      </div>
+    </div>
+    <div class="chart" id="chart" role="img" aria-label="Busyness by hour of day"></div>
+    <div class="axis"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+  </section>
+
+  <footer>
+    <p>Crossing times are estimates, not official wait times.</p>
+    <p>Data: LTA traffic cameras via data.gov.sg, LTA DataMall.</p>
+  </footer>
+</main>
+
+<script>
+// Busyness score (0–100) for each hour, Singapore → Johor.
+// EXAMPLE VALUES ONLY until the recorder has built up real history.
+const PATTERN = {
+  weekday: [5,3,2,2,4,10,18,22,20,18,20,22,24,25,28,35,50,72,85,80,62,42,25,12],
+  weekend: [10,6,4,4,8,30,55,75,85,80,70,62,55,50,45,42,40,42,45,40,32,24,16,12],
+};
+const BANDS = [
+  { max: 35,  level: "Quiet",     time: "about 30–45 min to cross", color: "--quiet" },
+  { max: 70,  level: "Busy",      time: "about 45–90 min to cross", color: "--busy" },
+  { max: 101, level: "Very busy", time: "about 1.5–2+ hours to cross", color: "--very" },
+];
+const band = s => BANDS.find(b => s < b.max);
+const fmtHour = h => { const p = h < 12 ? "am" : "pm"; const x = h % 12 || 12; return x + p; };
+
+function sgNow() {
+  // Current day and hour in Singapore, whatever the phone's time zone.
+  const parts = new Intl.DateTimeFormat("en-SG", { timeZone: "Asia/Singapore", weekday: "short", hour: "numeric", hourCycle: "h23" })
+    .formatToParts(new Date());
+  const get = t => parts.find(p => p.type === t).value;
+  const hour = Number(get("hour"));
+  const dayType = ["Sat", "Sun"].includes(get("weekday")) ? "weekend" : "weekday";
+  return { hour, dayType };
+}
+
+function renderVerdict() {
+  const { hour, dayType } = sgNow();
+  const scores = PATTERN[dayType];
+  const b = band(scores[hour]);
+  document.getElementById("dot").style.background = `var(${b.color})`;
+  document.getElementById("level").textContent = b.level;
+  document.getElementById("level").style.color = `var(${b.color})`;
+  document.getElementById("time").textContent = b.time;
+  document.getElementById("why").textContent =
+    `${dayType === "weekday" ? "Weekdays" : "Weekends"} around ${fmtHour(hour)} are usually ${b.level.toLowerCase()}.`;
+  // Next quiet hour later today, if any.
+  const next = scores.findIndex((s, h) => h > hour && band(s).level === "Quiet");
+  document.getElementById("better").textContent = b.level === "Quiet"
+    ? "Good time to go."
+    : next > 0 ? `Quieter from about ${fmtHour(next)}.` : "No quiet spell left today. Early tomorrow is usually better.";
+  return dayType;
+}
+
+function renderChart(dayType) {
+  const { hour, dayType: today } = sgNow();
+  const chart = document.getElementById("chart");
+  chart.innerHTML = "";
+  PATTERN[dayType].forEach((s, h) => {
+    const bar = document.createElement("div");
+    bar.style.height = Math.max(s, 3) + "%";
+    if (h === hour && dayType === today) bar.className = "now";
+    bar.title = `${fmtHour(h)}: ${band(s).level}`;
+    chart.appendChild(bar);
+  });
+  document.querySelectorAll("[data-day]").forEach(btn =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.day === dayType)));
+}
+
+let camera = "2701";
+async function renderCamera() {
+  const img = document.getElementById("cam-img");
+  const meta = document.getElementById("cam-meta");
+  try {
+    const r = await fetch("https://api.data.gov.sg/v1/transport/traffic-images");
+    if (!r.ok) throw new Error(r.status);
+    const cam = (await r.json()).items[0].cameras.find(c => c.camera_id === camera);
+    img.src = cam.image;
+    const t = new Date(cam.timestamp).toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" });
+    meta.textContent = `Updated ${t} · refreshes every minute`;
+  } catch (e) {
+    meta.textContent = "Couldn't load the live image, so this is an earlier snapshot.";
+  }
+}
+
+document.querySelectorAll("[data-day]").forEach(btn =>
+  btn.addEventListener("click", () => renderChart(btn.dataset.day)));
+document.querySelectorAll("[data-cam]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    camera = btn.dataset.cam;
+    document.querySelectorAll("[data-cam]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    renderCamera();
+  }));
+
+renderChart(renderVerdict());
+renderCamera();
+setInterval(() => { renderVerdict(); renderCamera(); }, 60_000);
+</script>
+</body>
+</html>
