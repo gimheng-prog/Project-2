@@ -21,16 +21,17 @@ SGT = timezone(timedelta(hours=8))
 WOODLANDS_CAMERAS = {"2701", "2702"}  # Woodlands Causeway / Checkpoint
 CHECKPOINT_BUS_STOPS = ["46101", "46109"]  # Woodlands Checkpoint stops (to verify)
 LTA_BASE = "https://datamall2.mytransport.sg/ltaodataservice"
+UA = {"user-agent": "Mozilla/5.0 (student project; woodlands-checkpoint-recorder)"}
 
 
 def get_json(url, headers=None):
-    req = urllib.request.Request(url, headers={"accept": "application/json", **(headers or {})})
+    req = urllib.request.Request(url, headers={"accept": "application/json", **UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
 
 def get_bytes(url):
-    with urllib.request.urlopen(url, timeout=30) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
         return r.read()
 
 
