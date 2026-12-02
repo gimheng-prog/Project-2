@@ -1,0 +1,43 @@
+name: Record Woodlands checkpoint
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may delay runs a few minutes)
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ggve5t]
+    paths: [recorder/**, .github/workflows/record.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recorder
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Check out data branch (create if missing)
+        run: |
+          git clone --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data \
+          || (mkdir data && cd data && git init -b data && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git")
+      - run: pip install --quiet pillow
+      - name: Record
+        working-directory: data
+        env:
+          LTA_ACCOUNT_KEY: ${{ secrets.LTA_ACCOUNT_KEY }}
+        run: python ../code/recorder/record.py
+      - name: Save
+        working-directory: data
+        run: |
+          git config user.name "checkpoint-recorder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Record $(TZ=Asia/Singapore date '+%Y-%m-%d %H:%M')" || exit 0
+          for i in 1 2 3; do git push origin data && break; git pull --rebase origin data; done
