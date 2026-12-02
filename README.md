@@ -14,6 +14,8 @@ saves results to the `data` branch:
 
 ## App
 
+Live at https://gimheng-prog.github.io/Project-2/ (published by `.github/workflows/pages.yml` on every change to `app/` on main).
+
 `app/index.html` is a single phone-friendly page with no build step. To try it locally:
 
 ```
