@@ -1,1 +1,2 @@
 {"recorded_at": "2026-12-29T04:20:57.058779+08:00", "errors": [], "cameras": [{"camera_id": "2701", "camera_time": "2026-12-29T04:16:23+08:00", "location": {"latitude": 1.447023728, "longitude": 103.7716543}, "file": "cameras/2026-12-29/2701/0420.jpg"}]}
+{"recorded_at": "2026-12-29T11:06:21.991022+08:00", "errors": [], "cameras": [{"camera_id": "2701", "camera_time": "2026-12-29T11:00:58+08:00", "location": {"latitude": 1.447023728, "longitude": 103.7716543}, "file": "cameras/2026-12-29/2701/1106.jpg"}]}
