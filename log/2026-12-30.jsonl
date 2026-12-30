@@ -1,3 +1,4 @@
 {"recorded_at": "2026-12-30T02:26:43.357297+08:00", "errors": [], "cameras": []}
 {"recorded_at": "2026-12-30T07:50:43.003966+08:00", "errors": [], "cameras": [{"camera_id": "2701", "camera_time": "2026-12-30T07:46:06+08:00", "location": {"latitude": 1.447023728, "longitude": 103.7716543}, "file": "cameras/2026-12-30/2701/0750.jpg"}]}
 {"recorded_at": "2026-12-30T12:19:18.055600+08:00", "errors": [], "cameras": [{"camera_id": "2702", "camera_time": "2026-12-30T12:16:16+08:00", "location": {"latitude": 1.445554109, "longitude": 103.7683397}, "file": "cameras/2026-12-30/2702/1219.jpg"}]}
+{"recorded_at": "2026-12-30T20:05:02.228331+08:00", "errors": [], "cameras": []}
